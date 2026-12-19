@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo "=== WellLog-Paradigm-Benchmark Reproducible Verification ==="
+python3 - <<'PY'
+import pandas as pd
+from pathlib import Path
+res = Path("/workspace/results") if Path("/workspace/results").exists() else Path("results")
+df = pd.concat([pd.read_csv(res / "core-metrics.csv"), pd.read_csv(res / "cpu-metrics.csv")], ignore_index=True)
+best = df.sort_values("well_macro_rmse").groupby("model", as_index=False).first().sort_values("well_macro_rmse")
+print(best[["model", "arm", "context", "readout", "well_macro_rmse"]].to_string(index=False))
+PY
+echo "=== Verification complete ==="

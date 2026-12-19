@@ -1,0 +1,13 @@
+model,target,arm,context,readout,t,drop_curve,stride,lr,seeds,wells,well_macro_rmse,fold_macro_rmse
+Transformer,DTC,Reg-Seq2Seq,sequence,center,128,none,1,0.001,3,18,10.47615770566096,10.339782621121035
+Transformer,DTC,Reg-Seq2Seq,sequence,overlap,128,none,1,0.001,3,18,10.302957130689073,10.169097033352489
+Transformer,DTC,Reg-Seq2Seq,sequence,terminal,128,none,1,0.001,3,18,10.524961295055556,10.385635261938223
+Transformer,DTC,Reg-Terminal,sequence,terminal,128,none,1,0.001,3,18,10.456248801334645,10.310121039629877
+Transformer,GR,Reg-Seq2Seq,sequence,center,128,none,1,0.001,3,18,27.843443513080821,28.458583646298091
+Transformer,GR,Reg-Seq2Seq,sequence,overlap,128,none,1,0.001,3,18,27.540648650594434,28.160619288130611
+Transformer,GR,Reg-Seq2Seq,sequence,terminal,128,none,1,0.001,3,18,27.856179799008189,28.466686162068584
+Transformer,GR,Reg-Terminal,sequence,terminal,128,none,1,0.001,3,18,27.500352069174955,28.000301670076283
+Transformer,NPHI,Reg-Seq2Seq,sequence,center,128,none,1,0.001,3,18,0.052171461116171804,0.052473046831920986
+Transformer,NPHI,Reg-Seq2Seq,sequence,overlap,128,none,1,0.001,3,18,0.051269511470942969,0.05155253095108394
+Transformer,NPHI,Reg-Seq2Seq,sequence,terminal,128,none,1,0.001,3,18,0.05260616886409869,0.052949095752112631
+Transformer,NPHI,Reg-Terminal,sequence,terminal,128,none,1,0.001,3,18,0.052711814586853874,0.053090472615497097

@@ -1,0 +1,11 @@
+model,target,arm,context,readout,t,drop_curve,stride,lr,seeds,wells,well_macro_rmse,fold_macro_rmse
+GRU,RHOB,Reg-Center,sequence,center,50,none,1,0.001,3,18,0.10024120058886006,0.099876856937383685
+GRU,RHOB,Reg-Seq2Seq,sequence,center,50,none,1,0.001,3,18,0.10052473373252775,0.10018888268739912
+GRU,RHOB,Reg-Seq2Seq,sequence,overlap,50,none,1,0.001,3,18,0.1002399062608163,0.099872552955525412
+GRU,RHOB,Reg-Seq2Seq,sequence,terminal,50,none,1,0.001,3,18,0.10040040562261195,0.10004583614639739
+GRU,RHOB,Reg-Terminal,sequence,terminal,50,none,1,0.001,3,18,0.10022743704495046,0.099806279425747532
+Transformer,RHOB,Reg-Center,sequence,center,50,none,1,0.001,3,18,0.099987583047981471,0.099632076549770007
+Transformer,RHOB,Reg-Seq2Seq,sequence,center,50,none,1,0.001,3,18,0.10062188321464988,0.10015744210490903
+Transformer,RHOB,Reg-Seq2Seq,sequence,overlap,50,none,1,0.001,3,18,0.099583131985190823,0.099081352907094897
+Transformer,RHOB,Reg-Seq2Seq,sequence,terminal,50,none,1,0.001,3,18,0.10143255090344716,0.10097153074388374
+Transformer,RHOB,Reg-Terminal,sequence,terminal,50,none,1,0.001,3,18,0.10037748503399752,0.099856944777656054
