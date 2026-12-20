@@ -331,6 +331,16 @@ sci_cmap = mcolors.LinearSegmentedColormap.from_list(
     "sci_density", ["#EEF2F6", "#A4BED1", "#5882A6", "#8E7CA6", "#B8525A", "#162830"]
 )
 
+# Compute shared max hexbin count across all 9 panels for faithful visual comparison
+_all_counts = []
+for _row in GRID4:
+    for _mcol in _row:
+        _fig_tmp, _ax_tmp = plt.subplots()
+        _hb_tmp = _ax_tmp.hexbin(y_true, pred_df[_mcol].values, gridsize=44, mincnt=1, extent=(VMIN, VMAX, VMIN, VMAX))
+        _all_counts.append(float(_hb_tmp.get_array().max()))
+        plt.close(_fig_tmp)
+SHARED_VMAX = max(_all_counts)
+
 fig, axes = plt.subplots(3, 3, figsize=(7.4, 7.6), sharex=True, sharey=True)
 fig.subplots_adjust(left=0.16, right=0.91, top=0.955, bottom=0.075, wspace=0.11, hspace=0.16)
 
@@ -338,7 +348,7 @@ for i, row in enumerate(GRID4):
     for j, mcol in enumerate(row):
         ax = axes[i, j]
         y_p = pred_df[mcol].values
-        ax.hexbin(y_true, y_p, gridsize=44, cmap=sci_cmap, mincnt=1,
+        ax.hexbin(y_true, y_p, gridsize=44, cmap=sci_cmap, mincnt=1, vmin=1, vmax=SHARED_VMAX,
                   extent=(VMIN, VMAX, VMIN, VMAX), linewidths=0)
         ax.plot([VMIN, VMAX], [VMIN, VMAX], color="#000000", ls="--", lw=0.75, alpha=0.7)
         ax.text(0.05, 0.94, LABELS4[i][j], transform=ax.transAxes, ha="left", va="top",
@@ -550,11 +560,20 @@ t_force = float(core_df[(core_df["model"] == "Transformer") & (core_df["code"] =
 g_force = float(core_df[(core_df["model"] == "GRU")         & (core_df["code"] == "C")]["rmse"].iloc[0])
 s_force = float(core_df[(core_df["model"] == "SwiGLU")      & (core_df["code"] == "point")]["rmse"].iloc[0])
 x_force = float(core_df[(core_df["model"] == "XGBoost")     & (core_df["code"] == "centered")]["rmse"].iloc[0])
+# Load Brazil zero-shot and local summary CSVs directly when available
+_ext_dir = DATA_DIR / "external18"
+if not _ext_dir.exists():
+    _ext_dir = DATA_DIR.parent / "v2" / "external18"
+_zdf = pd.read_csv(_ext_dir / "zero-Summary.csv")
+_ldf = pd.read_csv(_ext_dir / "local-Summary.csv")
+def _get_br(df, mod, arm, rdt):
+    return float(df[(df["inputs"] == 5) & (df["t"] == 128) & (df["model"] == mod) & (df["arm"] == arm) & (df["readout"] == rdt)]["rmse"].iloc[0])
+
 series7 = [
-    ("Transformer (C)",    [t_force, 0.092681, 0.077122], C_PROP, "D", "-"),
-    ("GRU (C)",            [g_force, 0.087937, 0.075526], C_BASE, "o", "-"),
-    ("SwiGLU (point)",     [s_force, 0.084863, 0.076001], C_SAGE, "s", "--"),
-    ("XGBoost (centered)", [x_force, 0.085910, 0.077025], C_PLUM, "^", "-."),
+    ("Transformer (C)",    [t_force, _get_br(_zdf, "Transformer", "Reg-Seq2Seq", "overlap"), _get_br(_ldf, "Transformer", "Reg-Seq2Seq", "overlap")], C_PROP, "D", "-"),
+    ("GRU (C)",            [g_force, _get_br(_zdf, "GRU",         "Reg-Seq2Seq", "overlap"), _get_br(_ldf, "GRU",         "Reg-Seq2Seq", "overlap")], C_BASE, "o", "-"),
+    ("SwiGLU (point)",     [s_force, _get_br(_zdf, "SwiGLU",      "point",       "point"),   _get_br(_ldf, "SwiGLU",      "point",       "point")],   C_SAGE, "s", "--"),
+    ("XGBoost (centered)", [x_force, _get_br(_zdf, "XGBoost",     "centered",    "point"),   _get_br(_ldf, "XGBoost",     "centered",    "point")],   C_PLUM, "^", "-."),
 ]
 ax.grid(axis="y", color="#E5E8EC", lw=0.45, zorder=0)
 for name, vals, col, mk, ls in series7:
