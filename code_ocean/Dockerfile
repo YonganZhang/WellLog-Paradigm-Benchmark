@@ -1,13 +1,6 @@
-FROM pytorch/pytorch:2.4.1-cuda12.1-cudnn9-runtime
-
+FROM python:3.10-slim
 WORKDIR /workspace
-ENV PYTHONUNBUFFERED=1
-ENV CUBLAS_WORKSPACE_CONFIG=:4096:8
-
-COPY requirements.txt /workspace/requirements.txt
-RUN pip install --no-cache-dir -r /workspace/requirements.txt
-
-COPY . /workspace/
-RUN chmod +x /workspace/code_ocean/run
-
-ENTRYPOINT ["/workspace/code_ocean/run"]
+RUN pip install --no-cache-dir numpy==2.2.6 pandas==2.3.3 scipy==1.15.3
+COPY results /workspace/results
+COPY code_ocean /workspace/code_ocean
+ENTRYPOINT ["bash", "/workspace/code_ocean/run"]

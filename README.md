@@ -11,12 +11,11 @@ Official open-science code, verified dual-basin evaluation records, and reproduc
 
 ![Paradigm Framework](figures/Fig1_framework.png)
 
-## Key Scientific Findings
+## Which outputs to use
 
-1. **Root Cause of Missing-Channel Reconstruction Gains:** Across 18 complete marine wells (FORCE 2020, 264,002 depths) under strict well-grouped five-fold cross-validation, missing-channel reconstruction consistently outperforms terminal-point regression. Controlled stepwise ablation and identical-weight restoration prove that dummy target zeroing adds zero independent gain (predictions coincide to within $10^{-6}\text{ g/cm}^3$); the real advantage arises from **full-window supervision synergized with overlapping-window averaging** at prediction.
-2. **Low-Density Reservoir Fidelity:** Overlapping reconstruction delivers consistent gains on **94%** of marine test wells for self-attention architectures, cutting low-density reservoir interval error by **26%** and reducing upward clipping bias by **47%**.
-3. **Cross-Basin Generalization & Regime Switching:** Extending evaluation to 18 onshore wells in the Espírito Santo Basin, Brazil (30,931 depths) reveals clear regime switching—overlapping self-attention leads large in-basin marine recovery, compact gated recurrence (GRU) excels under smaller local onshore training, and lightweight pointwise rock-physics networks (SwiGLU) best resist zero-shot cross-basin stratigraphic drift.
-4. **Physical Grounding & Multi-Target Robustness:** Excluding borehole trajectory curves while verifying photoelectric-factor (+5.4% error upon removal) and caliper (+2.0%) contributions, alongside multi-target sonic (`DTC`), neutron porosity (`NPHI`), and gamma ray (`GR`) tests, confirms genuine petrophysical grounding.
+Use `results/outer_test_*.csv` for held-out FORCE wells and `results/external18/` for Brazil. The older FORCE summary tables and workbooks are development records from the validation rotation. Each outer prediction comes from a fold that excluded that well from both fitting and checkpoint selection. The 18-well cohort had been used for development across rotations. The external basin is a separate experiment.
+
+The offline verifier rebuilds the primary summaries from seed and well records, checks support and paired tests, and validates file digests. See [REPRODUCE.md](REPRODUCE.md) for the separate raw-data and model workflows. Raw logs and model weights are excluded.
 
 ## Repository Structure
 
@@ -36,7 +35,7 @@ WellLog-Paradigm-Benchmark/
 ## Quick Verification
 
 ```bash
-pip install -r requirements.txt
+python3 -m pip install numpy==2.2.6 pandas==2.3.3 scipy==1.15.3
 bash code_ocean/run
 ```
 

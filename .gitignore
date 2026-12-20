@@ -1,0 +1,16 @@
+__pycache__/
+.pytest_cache/
+.venv/
+*.pyc
+/data/
+/src/cache/
+/src/raw/
+/src/tmp/
+/src/results/
+/src/reports/
+/src/p0/
+/src/runs/
+/src/locks/
+/src/freeze.json
+/src/external18/
+/src/outer/work/

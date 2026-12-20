@@ -4,9 +4,8 @@ import hashlib, json, os, sys
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent
-PARENT = ROOT.parents[1]
-CACHE = PARENT/'cache'
-sys.path[:0] = [str(PARENT/'phase2'/'.deps'), str(PARENT)]
+PARENT = ROOT
+CACHE = ROOT/'cache'
 os.environ.update(CUBLAS_WORKSPACE_CONFIG=':4096:8', XDG_CACHE_HOME=str(ROOT/'tmp'))
 from loader import load_fold, starts, FEATURES
 

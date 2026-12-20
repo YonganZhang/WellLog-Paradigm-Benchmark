@@ -49,7 +49,7 @@ def test_registry(tmp_path):
     bind(tmp_path,dict(config=c,card=card(c)))
     if (ROOT/'freeze.json').exists():
         reg=verify()
-        from structure_gate import validate_card,canonical_sha
+        from registry import validate_card,canonical_sha
         for k,entry in reg['tasks'].items():
             assert not validate_card(entry['card'])
             assert entry['card']['config_sha256']==canonical_sha(entry['config'])

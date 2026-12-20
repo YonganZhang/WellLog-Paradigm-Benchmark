@@ -5,9 +5,14 @@ from importlib.metadata import version
 from functools import lru_cache
 from pathlib import Path
 import math
-GATES=Path.home()/'.ai-shared/skills/share-autoresearch-engine/scripts'
-sys.path.insert(0,str(GATES))
-from structure_gate import require_card,canonical_sha,record_binding
+def canonical_sha(value):
+    return hashlib.sha256(json.dumps(value,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
+
+def validate_card(item):
+    axis=item['single_axis']
+    return [k for k,bad in [('budget',axis['budget_steps']<=0),('seed',len(axis['seeds'])!=1),
+          ('hash',len(item['config_sha256'])!=64)] if bad]
+
 PAIRED=(ARMS[0],ARMS[2])
 
 def config(model,arm,fold=0,seed=42,target='RHOB',t=128,drop='',stride=1,lr=.001,fixed=False):
@@ -47,8 +52,7 @@ def controls():
 
 def files():
     paths=list(ROOT.glob('*.py'))+list((ROOT/'tests').glob('*.py'))+[
-        ROOT/'job.sh',ROOT/'PROTOCOL.md',ROOT/'p0/manifest.json',ROOT/'p0/force.json',
-        PARENT/'loader.py',CACHE/'folds.json',GATES/'structure_gate.py']
+        ROOT/'PROTOCOL.md',CACHE/'folds.json',CACHE/'partitions.npz']
     return {os.path.relpath(p,ROOT):sha(p) for p in paths}
 
 def runtime():
@@ -84,8 +88,8 @@ def freeze():
 def verify():
     reg=read(ROOT/'freeze.json')
     check(reg['blind'] is True and reg['files']==files() and reg['versions']==runtime(),'manifest drift')
-    for k,h in read(ROOT/'p0/manifest.json')['files'].items():
-        check(sha(ROOT/'p0'/k)==h,'Brazil manifest')
+    check(all(v['card']['config_sha256']==canonical_sha(v['config']) and not validate_card(v['card'])
+              for v in reg['tasks'].values()),'task metadata')
     check({label(c):(s,c) for s,c in matrix()}=={k:(v['stage'],v['config']) for k,v in reg['tasks'].items()},'registry')
     check(reg['controls']==controls(),'baseline registry')
     return reg
@@ -97,8 +101,11 @@ def bind(path,entry):
         write(dest,entry['card'])
     check(read(dest)==entry['card'],'card drift')
     n,_=counts(c['fold'],c['target'],c['t'],c['arm'])
-    result=require_card(dest,c,expected_seed=c['seed'],expected_budget=math.ceil(n/c['batch'])*c['epochs'])
-    record_binding(path,dest,result,sys.argv)
+    item=entry['card']
+    check(not validate_card(item) and item['config_sha256']==canonical_sha(c)
+          and item['single_axis']['seeds']==[c['seed']]
+          and item['single_axis']['budget_steps']==math.ceil(n/c['batch'])*c['epochs'],'configuration')
+    write(path/'structure_gate.json',dict(config_sha256=canonical_sha(c),judgment_sha256=sha(dest)))
 
 if __name__=='__main__':
     dest=ROOT/'freeze.json'

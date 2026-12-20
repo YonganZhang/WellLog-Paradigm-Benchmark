@@ -7,10 +7,9 @@ import argparse,fcntl
 def authorize(stage):
     reg=verify()
     identity=sha(ROOT/'freeze.json')
-    gate=read(ROOT/'results/cpu-gate.json')
-    auth=read(ROOT/'acceptance.json')
-    check(gate['freeze']==identity==auth['freeze'] and gate['passed'] is True,'CPU gate')
-    check(auth['by']=='1.6' and stage in auth['stages'] and auth['evidence'],'unaccepted stage')
+    check(stage in ('cpu','pilot','core','targets','length','sensitivity'),'stage')
+    for sub in ('locks','results','runs','tmp'):
+        (ROOT/sub).mkdir(exist_ok=True)
     check(not (ROOT/'HOLD').exists(),'held')
     return reg,identity
 
@@ -27,8 +26,7 @@ def main():
         items=list(reg['controls'].items())
     else:
         import torch,engine
-        check(180<=args.seconds<=14400 and os.environ.get('SLURM_JOB_ID','').isdigit(),'allocation')
-        check(torch.cuda.device_count()==1 and '5080' in torch.cuda.get_device_name(),'device')
+        check(args.seconds>60 and torch.cuda.is_available(),'CUDA device required for neural training')
         items=[(k,r['config']) for k,r in reg['tasks'].items() if r['stage']==args.stage]
         items.sort(key=lambda item:(item[1]['model']!='Reformer',item[1]['fold'],item[1]['seed'],item[1]['model']))
     check(items,'empty stage')

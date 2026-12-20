@@ -68,6 +68,7 @@ def screen():
                 inherited_selection='RHOB and >=6 of 7 valid before projection',allow_test=False)
 
 if __name__=='__main__':
+    (ROOT/'p0').mkdir(exist_ok=True)
     x=screen()
     write(ROOT/'p0/force.json',x)
     print('FORCE',x['dup_screen'],len(x['folds']),sum(r['val']['points'] for r in x['folds']))

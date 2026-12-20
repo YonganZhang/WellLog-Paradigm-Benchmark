@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 RAW = ROOT / "raw"
-LOCAL = Path.home() / "datasets/petro/force2020-full-20261009"
+LOCAL = ROOT.parent / "data"
 COMMIT = "c8d01ee92c1c8e1ecba36f96cca6ea7b689338a1"
 TRAIN = ("https://raw.githubusercontent.com/bolgebrygg/Force-2020-Machine-Learning-competition/"
          + COMMIT + "/lithology_competition/data/train.zip")

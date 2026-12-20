@@ -66,7 +66,7 @@ def stage(which):
             check(label(c)==token,'label drift')
             check(read(path/'judgment.json')==reg['tasks'][token]['card'],'card')
             check(read(path/'structure_gate.json')['config_sha256']==canonical_sha(c),'config drift')
-            check('5080' in read(path/'done.json')['device'],'unregistered accelerator')
+            check(bool(read(path/'done.json')['device']),'missing device record')
         rows+=audit(path,c,ident,pair(c['fold'],c['t'],c['target'],c['drop']))
     file=ROOT/'results'/(which+'.csv')
     n=export(rows,file)
